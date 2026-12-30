@@ -2283,7 +2283,7 @@
       "tests"
     ],
     "total_files": 26,
-    "total_size_bytes": 499641
+    "total_size_bytes": 499647
   },
   {
     "file_counts": {
@@ -5252,7 +5252,7 @@
       "tests"
     ],
     "total_files": 36,
-    "total_size_bytes": 2479706
+    "total_size_bytes": 2480332
   },
   {
     "file_counts": {
@@ -5743,11 +5743,10 @@
       "structured_execution_and_compilers"
     ],
     "source_track": "new",
-    "summary": "Can the 4B write executable checks from a spec alone that predict a hidden real-repo test suite's verdict? Converts weak self-judgment (0.679 AUROC) into strong execution; the load-bearing question for verifier-gated search on tasks with no test suite.",
+    "summary": "Only 3 of 60 tasks produced a usable test suite in the first run. The generation limit cut off all 60 responses, leaving the model's ability to write checks with enough time unresolved.",
     "tags": [
-      "execution",
+      "abi",
       "small-model",
-      "table-transform",
       "verification"
     ],
     "title": "Self-Written Verifier Fidelity",
@@ -5760,7 +5759,7 @@
       "tests"
     ],
     "total_files": 49,
-    "total_size_bytes": 901997
+    "total_size_bytes": 906982
   },
   {
     "file_counts": {

@@ -50622,6 +50622,32 @@
      "note": "Requiring a globally green suite discarded 11 of 24 libraries over one or two environment-dependent failures that behave identically before and after an agent's edit. Per-test sets exclude them by construction; adding -rA (pytest-xdist hides per-test lines from -v) recovered 8 more."
     }
    ]
+  },
+  "qwen35_4b_selfcheck_fidelity": {
+   "charts": [
+    {
+     "headline": true,
+     "kind": "bar",
+     "title": "Only three tasks produced checks that passed both controls",
+     "categories": [
+      "Tasks attempted",
+      "Valid suites"
+     ],
+     "series": [
+      {
+       "label": "Tasks",
+       "values": [
+        60,
+        3
+       ]
+      }
+     ],
+     "x_label": "First run",
+     "y_label": "Tasks",
+     "y_format": "number",
+     "note": "All 60 generations hit the token limit. Valid suites rejected the stub and accepted the original implementation. Source data is in reports/fidelity.json under metrics."
+    }
+   ]
   }
  }
 }

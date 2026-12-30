@@ -5,11 +5,10 @@ source_track: "new"
 path: "experiments/qwen35_4b_selfcheck_fidelity"
 primary_readme: "experiments/qwen35_4b_selfcheck_fidelity/README.md"
 primary_report: "experiments/qwen35_4b_selfcheck_fidelity/reports/report.md"
-summary: "Can the 4B write executable checks from a spec alone that predict a hidden real-repo test suite's verdict? Converts weak self-judgment (0.679 AUROC) into strong execution; the load-bearing question for verifier-gated search on tasks with no test suite."
+summary: "Only 3 of 60 tasks produced a usable test suite in the first run. The generation limit cut off all 60 responses, leaving the model's ability to write checks with enough time unresolved."
 tags:
-  - "execution"
+  - "abi"
   - "small-model"
-  - "table-transform"
   - "verification"
 research_programs:
   - "benchmark_generalization"
@@ -33,4 +32,4 @@ file_counts:
   yaml: 3
   "[none]": 1
 total_files: 49
-total_size_bytes: 901997
+total_size_bytes: 906982

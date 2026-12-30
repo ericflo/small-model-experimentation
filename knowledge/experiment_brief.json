@@ -15437,6 +15437,27 @@
    "charts": [
     "realrepo_instrument_scale"
    ]
+  },
+  "qwen35_4b_selfcheck_fidelity": {
+   "verdict_tag": "Limited coverage",
+   "concept_primer": "A coding assistant can write tests from the task description, then run them to choose among proposed fixes. A useful test must catch a broken implementation while accepting a working one.",
+   "plain_question": "How often could the model supply usable checks from a specification alone?",
+   "plain_answer": "Three of 60 tasks produced tests that passed both controls. All responses reached the token limit, and 35 tasks had no test suite to run.",
+   "why_it_matters": "The strongest agreement came from just eight candidates selected with access to a known working implementation. An assistant with only a task description cannot rely on that filter.",
+   "verdict_tone": "neutral",
+   "key_numbers": [
+    {
+     "label": "Valid suites",
+     "value": "3 of 60",
+     "sub": "The test suite rejected the stub and accepted the original implementation."
+    },
+    {
+     "label": "Scored candidates",
+     "value": "76",
+     "sub": "Generated checks agreed with the hidden verdict 56 times."
+    }
+   ],
+   "charts": []
   }
  }
 }

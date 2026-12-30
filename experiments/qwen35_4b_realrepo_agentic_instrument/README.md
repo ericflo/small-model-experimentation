@@ -3,7 +3,7 @@
 Build a broad, firewalled real-codebase agentic-coding instrument for Qwen3.5-4B in pi-coding-agent —
 and measure the raw-base baseline this program has never had.
 
-**Status:** in-progress · since 2026-07-25 · task generation and baseline measurement under way
+**Status:** finished · The 200-task instrument and held-out baseline runs are complete. The available runs lack a matched three-attempt comparison.
 
 ## Research Program
 
@@ -132,19 +132,26 @@ partial output (this box has died eight times and no completed episode has ever 
 
 ## Results
 
-Pending. Report single-shot, execution-selected best-of-k, and mean partial reward per split and
-stratum, with the raw-base vs warm-start contrast as the headline.
+The [instrument report](reports/report.md) records 138 training tasks and 62 held-out tasks across
+15 libraries. The following runs all evaluated the same 62 held-out tasks.
+
+| Run | Episodes | Single attempt | Execution-selected | Mean reward |
+|---|---:|---:|---:|---:|
+| [Base, one attempt](reports/pi_base_test.json) | 62 | 0.3387 | 0.3387 | 0.4961 |
+| [Warm start, one attempt](reports/pi_warmstart_test_k1.json) | 62 | 0.1935 | 0.1935 | 0.3406 |
+| [Warm start, three attempts](reports/pi_warmstart_test_k3.json) | 186 | 0.2742 | 0.4839 | 0.4101 |
 
 ## Interpretation
 
-Pending.
+The warm-start estimate for a single attempt changed substantially across runs. The repository
+contains no matching three-attempt base result. Comparing 0.4839 with 0.3387 would conflate
+selection budget with policy quality. The instrument is ready for reuse. The effect of warm
+starting remains unresolved.
 
 ## Knowledgebase Update
 
-- Program evidence updated: pending
-- Program backlog updated: pending
-- Claim ledger updated: pending (an instrument cell may close without a capability claim; the
-  raw-base-vs-warm-start contrast is claim-bearing if it lands)
+The existing site brief describes the measurement instrument. These runs support no new
+claim about training gains.
 
 ## Artifacts
 

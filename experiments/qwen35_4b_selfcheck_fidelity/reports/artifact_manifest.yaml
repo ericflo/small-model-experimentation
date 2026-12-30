@@ -1,17 +1,14 @@
-# Standard artifact manifest for external, omitted, or reproducibility-critical outputs.
 schema_version: 1
 experiment_id: "qwen35_4b_selfcheck_fidelity"
 external_artifacts:
-  # - name: "trained adapter"
-  #   storage: "/workspace/large_artifacts/replace_me/models/adapter"
-  #   required_for: "rerun trained-model evaluation"
-  #   checksum: ""
-  #   regenerate: "python scripts/run.py"
-omitted_artifacts:
-  # - path: "reports/adapters/"
-  #   reason: "trained adapter output; do not check into git"
+  - name: "Task repositories and test environments"
+    storage: "large_artifacts/_taskrepos/<repo>"
+    required_for: "Reconstructing candidates and running the repository tests"
+    checksum: "Repository revisions are recorded in the realrepo instrument data/repo_manifest.json"
+    regenerate: "Use the realrepo instrument's scripts/fetch_repos.py with its recorded revisions."
+omitted_artifacts: []
 reproducibility:
   smoke_command: "python scripts/run.py --smoke"
-  full_command: "python scripts/run.py"
-  required_external_artifacts: []
-notes: "Update this before reporting results."
+  full_command: "python scripts/run.py --out /tmp/selfcheck-rescored.json"
+  required_external_artifacts: ["Task repositories and test environments"]
+notes: "The offline smoke check reads saved results. Rescoring executes generated and third-party code and requires an isolated worker. The first run uses data/checks."

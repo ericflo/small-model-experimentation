@@ -3,7 +3,7 @@
 Training-free mid-stack layer looping on Qwen3.5-4B: does added SERIAL DEPTH inside the forward pass
 move the induction wall that C59 showed only reasoning-token CONTENT crosses?
 
-**Status:** in-progress · since 2026-07-25 · headline effect measured, adversarially verified, and replicated on two substrates; generation-mode and deployable transfer still open
+**Status:** finished · Forced-read controls and the budget correction are complete. The parity claim is withdrawn. Generation and transfer remain open questions for separate experiments.
 
 ## CORRECTION (2026-07-26): the C59 chain-of-thought anchor was TRUNCATION-BOUND, and the
 ## "looping matches chain-of-thought" claim below is WITHDRAWN
