@@ -398,6 +398,8 @@ class ResolvedCudagraphTests(unittest.TestCase):
             )
 
         self.assertEqual(captured_engine_args["max_num_seqs"], 15)
+        self.assertNotIn("mamba_cache_mode", captured_engine_args)
+        self.assertIs(captured_engine_args["enable_prefix_caching"], False)
         self.assertEqual(captured_engine_args["cudagraph_capture_sizes"], list(effective))
         self.assertEqual(captured_engine_args["max_cudagraph_capture_size"], 15)
         self.assertEqual(instance.engine_args["requested_max_num_seqs"], 19)

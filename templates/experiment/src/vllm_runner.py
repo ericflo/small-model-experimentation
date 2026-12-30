@@ -47,6 +47,7 @@ import random
 import re
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 from typing import Any, Iterable, Sequence
@@ -131,10 +132,14 @@ def _sha256_file(path: Path) -> str:
 
 def _run_text(command: Sequence[str]) -> str:
     try:
-        return subprocess.run(
-            list(command), check=True, capture_output=True, text=True
-        ).stdout.strip()
-    except (OSError, subprocess.CalledProcessError):
+        # Git status may list an entire untracked tree. It only feeds the dirty flag.
+        with tempfile.TemporaryFile() as output:
+            subprocess.run(
+                list(command), check=True, stdout=output, stderr=subprocess.DEVNULL, timeout=30
+            )
+            output.seek(0)
+            return output.read(64 * 1024).decode("utf-8", errors="replace").strip()
+    except (OSError, subprocess.SubprocessError):
         return ""
 
 
@@ -717,7 +722,6 @@ class VLLMRunner:
             "max_num_batched_tokens": config.max_num_batched_tokens,
             "language_model_only": True,
             "enable_prefix_caching": config.enable_prefix_caching,
-            "mamba_cache_mode": "align" if config.enable_prefix_caching else "none",
             "enforce_eager": config.enforce_eager,
             "generation_config": "vllm",
             "max_logprobs": 20,

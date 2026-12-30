@@ -56,6 +56,12 @@ future Qwen3.5 fix requires nightly vLLM, pin the exact vLLM commit index in the
 
 ## Smoke test
 
+The December 2026 compatibility check loaded the pinned 4B checkpoint on a Radeon 8060S
+with vLLM 0.36.0, ROCm Torch 2.14.0 and Transformers 5.25.0. Eight greedy prompts produced identical tokens on two runs
+with eager execution, 1,024-token context, four sequences and prefix caching off. This checks
+runner compatibility. CUDA kernel performance and the historical timings below require
+their own hardware measurements.
+
 The first launch downloads the 8.68 GiB checkpoint and compiles/caches FlashInfer sampling kernels.
 On this machine the one-time kernel compile took roughly a minute. Later engine starts load the cached
 checkpoint and compiled graph in seconds.
@@ -290,8 +296,11 @@ Sampling validation runs before model allocation. It rejects values vLLM would o
 silently normalize (including nonzero temperatures below 0.01), and `resolved_sampling` records the
 effective greedy/non-greedy parameters actually passed to vLLM.
 
-Qwen3.5's hybrid GDN/Mamba prefix-cache `align` mode is experimental in vLLM 0.24. Enable
-`--enable-prefix-caching` only when prompts actually share long prefixes, then re-run parity checks.
+vLLM 0.36 rejects the old `mamba_cache_mode` engine argument before loading weights.
+Use the current runner when resuming a project on this lock. For an experiment with local
+runner changes, remove that argument and retain the explicit `enable_prefix_caching` flag.
+Keep frozen runs with their original runner and environment. Prefix caching defaults to off.
+Enable `--enable-prefix-caching` only for shared long prompts and repeat the parity checks.
 MTP is primarily a low-concurrency latency optimization and may reduce high-concurrency throughput;
 it is intentionally absent from the initial wrapper.
 

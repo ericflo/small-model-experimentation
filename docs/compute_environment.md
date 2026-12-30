@@ -16,6 +16,13 @@ environment or model changes.
   [the inference setup](vllm_inference.md) on a compatible driver. Rebuild in fresh
   environments and repeat the GPU smoke and parity checks before recording new
   measurements. The hardware results below describe earlier versions.
+- **Offline compatibility check, December 2026.** Transformers 5.25 can try to resolve
+  fused kernels from the Hub during model loading, even with cached weights. A missing
+  FLA kernel then stops an offline run. For a reference check only, set `USE_HUB_KERNELS=NO`
+  and pass `use_kernels=False` to `from_pretrained`. On a Radeon 8060S, ROCm Torch 2.13.0
+  and PEFT 0.19.1 completed two identical greedy replies and one rank-four LoRA update
+  with finite gradients. The base parameters stayed frozen. This check used BF16 and
+  SDPA. Measure CUDA, fused kernels and long-context QLoRA separately.
 - The earlier high-throughput environment was **`.venv-vllm`** (gitignored), created with `uv`. Its validated
   core stack is vLLM **0.24.0+cu129**, torch **2.11.0+cu129**, and transformers **5.13.0**. CUDA 12
   minor-version compatibility works on this driver: a CUDA allocation and full Qwen3.5 load/generate
