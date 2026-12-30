@@ -237,6 +237,36 @@ Adapter execution must still pass a behavior/parity gate after an adapter is res
 on a fresh machine. A successful base-model smoke does not prove that an arbitrary adapter's module
 mapping is correct.
 
+### Repeat the GPU compatibility check
+
+Use a free GPU and the two separate environments with the pinned Qwen revision
+already in the local Hugging Face cache. Run the training step first so it
+releases the GPU before vLLM starts. The script runs offline and writes a
+disposable adapter outside the checkout. It checks that a short rank-eight
+update changes a synthetic reply, unloading restores the original reply, and
+reloading restores the learned reply. The serving step switches the adapter
+off, on, off and on again in one engine.
+
+```bash
+(
+  set -eu
+  work=$(mktemp -d)
+  trap 'rm -rf -- "$work"' EXIT
+  .venv/bin/python -B scripts/check_gpu_runtime.py train "$work/adapter"
+  .venv-vllm/bin/python -B scripts/check_gpu_runtime.py serve "$work/adapter"
+)
+```
+
+The December 2026 Radeon 8060S check took four updates with Torch 2.13.0,
+Transformers 5.25.0 and PEFT 0.19.1. vLLM 0.36.0 on ROCm with Torch 2.14.0
+returned `913`, `826`, `913`, `826` as expected. That host used
+`--gpu-memory-utilization 0.16` for serving. Choose the fraction for the
+available GPU. This exercises BF16, eager execution and the attention
+projection adapter. Repeat with the intended adapter, rank and target
+hardware before relying on runtime LoRA for research.
+
+### Historical vLLM 0.24 issue
+
 **WARNING — verified silent no-op (2026-07-10).** vLLM 0.24 runtime LoRA does
 NOT apply Qwen3.5-4B adapters trained with PEFT on `AutoModelForCausalLM`: an
 in-process probe (one engine, same prompts, greedy, `lora_request` on vs off)
