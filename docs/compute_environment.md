@@ -10,10 +10,16 @@ environment or model changes.
   re-queried on 2026-07-13 after the workspace moved back from its RunPod L40 allocation;
   L40 and RTX 6000 Ada receipts below remain historical and must not be treated as
   current-host timings.
-- The high-throughput environment is **`.venv-vllm`** (gitignored), created with `uv`. Its validated
+- **December dependency refresh.** The training lock now resolves to Torch 2.13.0
+  on CUDA 12.9 and Transformers 5.25.0. The separate inference lock uses CPython
+  3.11, CUDA 13, Torch 2.14.0 and vLLM 0.36.0. Follow
+  [the inference setup](vllm_inference.md) on a compatible driver. Rebuild in fresh
+  environments and repeat the GPU smoke and parity checks before recording new
+  measurements. The hardware results below describe earlier versions.
+- The earlier high-throughput environment was **`.venv-vllm`** (gitignored), created with `uv`. Its validated
   core stack is vLLM **0.24.0+cu129**, torch **2.11.0+cu129**, and transformers **5.13.0**. CUDA 12
   minor-version compatibility works on this driver: a CUDA allocation and full Qwen3.5 load/generate
-  smoke both passed. Install the complete pinned graph from `requirements-vllm.lock.txt`.
+  smoke both passed.
 - The separate active Transformers training environment is **`.venv`** (gitignored): torch
   **2.12.1+cu130**, transformers **5.12.1**, PEFT **0.19.1**, bitsandbytes **0.49.2**,
   and accelerate **1.14.0**. `uv pip check` and both Qwen fast-path checks pass. This

@@ -14,34 +14,39 @@ The Menagerie benchmark's persistent-server sibling runner lives at
 `benchmarks/menagerie/harness/vllm_runner.py`; it shares this pinned venv and the same two-phase
 thinking semantics.
 
-## Install on the current RunPod
+## Installing on a CUDA 13 host
 
 Keep vLLM isolated from a Transformers training environment because vLLM pins its own Torch build.
-The current box exposes an NVIDIA RTX 6000 Ada Generation (49,140 MiB), driver 550.127.08,
-compute capability 8.9, Python 3.12, and CUDA 12.8 toolkit. The
-driver exposes CUDA 12.4, but NVIDIA's CUDA 12 minor-version compatibility permits the pinned CUDA
-12.9 runtime on this driver. The full vLLM/Qwen validation measurements below include earlier L40
-and RTX 6000 Ada allocations; rerun the smoke after any allocation change rather than transferring
-their throughput numbers.
+The driver on the prior RTX 6000 Ada system exposed CUDA 12.4. Its CUDA 12.9 results
+are historical. Verify CUDA 13 driver support before using this lock and repeat
+the smoke test after allocation changes.
 
 ```bash
-uv venv --python 3.12 .venv-vllm
-uv pip sync --python .venv-vllm/bin/python --torch-backend=cu129 requirements-vllm.lock.txt
+uv venv --python 3.11 .venv-vllm
+uv pip sync --python .venv-vllm/bin/python requirements-vllm.lock.txt
 uv pip check --python .venv-vllm/bin/python
 ```
+
+The current security refresh uses vLLM 0.36.0, Torch 2.14.0 and Transformers 5.25.0.
+Create a fresh environment. Use a CUDA 13 capable driver and verify the smoke and
+parity checks below before using the new environment for experiments. The CUDA
+12.9 measurements here refer to the previous environment. Python 3.11 permits
+a current setuptools release under vLLM's published constraints. The lock retains
+the prior diskcache and PyJWT versions pending separate review. The upstream
+vLLM input no longer pulls in diskcache, so recompiling will drop that line.
 
 `requirements-vllm.txt` is the small human-maintained input; `requirements-vllm.lock.txt` pins the
 complete Linux dependency graph. Regenerate the lock deliberately with the command in its header
 after changing the input, then repeat every parity gate below.
 
-The resolved, validated core stack is:
+The previously measured stack was:
 
 - vLLM `0.24.0+cu129`
 - Torch `2.11.0+cu129`
 - Transformers `5.13.0`
 - Qwen/Qwen3.5-4B revision `851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a`
 
-Also validated: RTX 4090 24 GB, WSL2, CUDA-13 driver, and no CUDA toolkit. The same pinned lock works
+Also validated: RTX 4090 24 GB, WSL2, CUDA-13 driver, and no CUDA toolkit. That earlier lock worked
 there out of the box: FlashInfer sampling uses the precompiled `flashinfer-cubin` wheels, and the
 remaining kernels are Triton-JIT, so `nvcc` is not required. First-launch JIT warnings are expected.
 

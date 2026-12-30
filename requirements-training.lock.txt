@@ -6,14 +6,10 @@ accelerate==1.14.0
     #   peft
 annotated-doc==0.0.4
     # via typer
-anyio==4.14.1
-    # via httpx
+anyio==4.17.0
+    # via httpx2
 bitsandbytes==0.49.2
     # via -r requirements-training.txt
-certifi==2026.6.17
-    # via
-    #   httpcore
-    #   httpx
 click==8.4.2
     # via huggingface-hub
 contourpy==1.3.3
@@ -28,7 +24,7 @@ cycler==0.12.1
     # via matplotlib
 einops==0.8.2
     # via fla-core
-filelock==3.29.7
+filelock==4.7.0
     # via
     #   huggingface-hub
     #   torch
@@ -43,25 +39,28 @@ fsspec==2026.6.0
     #   huggingface-hub
     #   torch
 h11==0.16.0
-    # via httpcore
-hf-xet==1.5.1
+    # via httpcore2
+hf-xet==1.8.2
     # via huggingface-hub
-httpcore==1.0.9
-    # via httpx
-httpx==0.28.1
+httpcore2==2.18.4
+    # via httpx2
+httpx2==2.18.4
     # via huggingface-hub
-huggingface-hub==1.23.0
+huggingface-hub==2.8.0
     # via
     #   accelerate
+    #   kernels
     #   peft
     #   tokenizers
     #   transformers
 idna==3.18
     # via
     #   anyio
-    #   httpx
+    #   httpx2
 jinja2==3.1.6
     # via torch
+kernels==0.19.3
+    # via transformers
 kiwisolver==1.5.0
     # via matplotlib
 markdown-it-py==4.2.0
@@ -74,6 +73,8 @@ mdurl==0.1.2
     # via markdown-it-py
 mpmath==1.3.0
     # via sympy
+mslk==0.0.0
+    # via xformers
 networkx==3.6.1
     # via torch
 ninja==1.13.0
@@ -100,7 +101,7 @@ nvidia-cuda-nvrtc-cu12==12.9.86
     # via cuda-toolkit
 nvidia-cuda-runtime-cu12==12.9.79
     # via cuda-toolkit
-nvidia-cudnn-cu12==9.17.1.4
+nvidia-cudnn-cu12==9.20.0.48
     # via torch
 nvidia-cufft-cu12==11.4.1.4
     # via cuda-toolkit
@@ -114,9 +115,9 @@ nvidia-cusparse-cu12==12.5.10.65
     # via
     #   cuda-toolkit
     #   nvidia-cusolver-cu12
-nvidia-cusparselt-cu12==0.7.1
+nvidia-cusparselt-cu12==0.8.1
     # via torch
-nvidia-nccl-cu12==2.28.9
+nvidia-nccl-cu12==2.29.7
     # via torch
 nvidia-nvjitlink-cu12==12.9.86
     # via
@@ -133,6 +134,7 @@ packaging==26.2
     #   accelerate
     #   bitsandbytes
     #   huggingface-hub
+    #   kernels
     #   matplotlib
     #   peft
     #   scikit-build-core
@@ -142,7 +144,7 @@ pathspec==1.1.1
     # via scikit-build-core
 peft==0.19.1
     # via -r requirements-training.txt
-pillow==12.3.0
+pillow==13.0.0
     # via matplotlib
 psutil==7.2.2
     # via
@@ -159,6 +161,7 @@ pyyaml==6.0.3
     #   -r requirements-training.txt
     #   accelerate
     #   huggingface-hub
+    #   kernels
     #   peft
     #   transformers
 regex==2026.7.10
@@ -175,7 +178,7 @@ scikit-build-core==1.0.2
     # via -r requirements-training.txt
 scipy==1.17.0
     # via -r requirements-training.txt
-setuptools==81.0.0
+setuptools==84.2.1
     # via torch
 shellingham==1.5.4
     # via typer
@@ -183,9 +186,11 @@ six==1.17.0
     # via python-dateutil
 sympy==1.14.0
     # via torch
-tokenizers==0.22.2
+tokenizers==0.23.3
     # via transformers
-torch==2.11.0+cu129
+tomlkit==0.15.3
+    # via kernels
+torch==2.13.0+cu129
     # via
     #   -r requirements-training.txt
     #   accelerate
@@ -197,21 +202,26 @@ tqdm==4.68.4
     #   huggingface-hub
     #   peft
     #   transformers
-transformers==5.13.0
+transformers==5.25.0
     # via
     #   -r requirements-training.txt
     #   flash-linear-attention
     #   peft
-triton==3.6.0
+triton==3.7.1
     # via torch
+truststore==0.10.5
+    # via
+    #   httpcore2
+    #   httpx2
 typer==0.26.8
     # via transformers
 typing-extensions==4.16.0
     # via
     #   anyio
+    #   httpx2
     #   huggingface-hub
     #   torch
 wheel==0.47.0
     # via -r requirements-training.txt
-xformers==0.0.35
+xformers==0.0.36
     # via -r requirements-training.txt
