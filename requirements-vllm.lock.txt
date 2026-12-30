@@ -503,7 +503,7 @@ pydantic-settings==2.16.4
     # via fastapi
 pygments==2.21.1
     # via rich
-pyjwt==2.13.0
+pyjwt==2.15.1
     # via
     #   mcp
 pynvvideocodec==3.0.0
