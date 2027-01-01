@@ -1,0 +1,37 @@
+when:
+  - event: push
+    branch: main
+  - event: pull_request
+    branch: main
+
+clone:
+  git:
+    image: localhost:32000/epsilon-clone:main-20270101100148-fab7177a311a@sha256:90e33096cd40bd53bad09e524d4127c2edd11e0adf402add1cfe13deae65d40a
+    settings:
+      depth: 0
+      partial: false
+      recursive: false
+      lfs: false
+
+steps:
+  - name: validate
+    image: localhost:32000/epsilon-ci-buildpack:main-20261231103742-d05bb8726fe6@sha256:dfbfa37c6603c1e237b6a4dbc1520cf2ba8c4d3864118988631b4b98d4d8f76b
+    commands:
+      - |-
+        set -eu
+        export HOME=/tmp/ci-home
+        mkdir -p "$HOME"
+        make check
+    backend_options:
+      kubernetes:
+        resources:
+          requests: {cpu: 150m, memory: 256Mi, ephemeral-storage: 256Mi}
+          limits: {cpu: "2", memory: 3Gi, ephemeral-storage: 5Gi}
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1000
+          runAsGroup: 1000
+          fsGroup: 1000
+          seccompProfile: {type: RuntimeDefault}
+          allowPrivilegeEscalation: false
+          capabilities: {drop: [ALL]}
