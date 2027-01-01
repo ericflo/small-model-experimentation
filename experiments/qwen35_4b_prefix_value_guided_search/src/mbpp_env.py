@@ -174,16 +174,22 @@ def run_python_script(script: str, timeout_s: float = 5.0) -> dict[str, Any]:
         path = Path(tmp) / "candidate.py"
         path.write_text(script, encoding="utf-8")
         try:
-            result = subprocess.run(
-                [sys.executable, "-I", str(path)],
-                cwd=tmp,
-                text=True,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                timeout=timeout_s,
-                check=False,
-                preexec_fn=_limit_child,
-            )
+            with tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as errors:
+                result = subprocess.run(
+                    [sys.executable, "-I", str(path)],
+                    cwd=tmp,
+                    env={"HOME": tmp, "PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"},
+                    text=True,
+                    stdout=output,
+                    stderr=errors,
+                    timeout=timeout_s,
+                    check=False,
+                    preexec_fn=_limit_child,
+                )
+                output.seek(0)
+                result.stdout = output.read(1048576).decode("utf-8", errors="replace")
+                errors.seek(max(0, errors.tell() - 1048576))
+                result.stderr = errors.read(1048576).decode("utf-8", errors="replace")
         except subprocess.TimeoutExpired:
             return {"ok": False, "timeout": True, "stdout": "", "stderr": "TIMEOUT"}
     if result.returncode != 0:
@@ -308,7 +314,7 @@ def candidate_from_completion(raw_completion: str, record: dict[str, Any], sourc
         "order": order,
         "raw_completion": raw_completion,
         "code": code,
-        "code_hash": hashlib.sha1(code.encode("utf-8")).hexdigest()[:16],
+        "code_hash": hashlib.sha1(code.encode("utf-8"), usedforsecurity=False).hexdigest()[:16],
         "parse_status": parse_status,
         "prompt_tokens": prompt_tokens,
         "completion_tokens": completion_tokens,

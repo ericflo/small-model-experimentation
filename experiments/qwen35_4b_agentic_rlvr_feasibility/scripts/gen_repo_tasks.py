@@ -22,9 +22,12 @@ def stub_and_test(repo_dir: Path, python: str, rel_file: str, func: str, test_cm
         import loop_repo
         if loop_repo.stub_function(tmp, rel_file, func) is None:
             return None
-        r = subprocess.run(test_cmd, shell=True, cwd=str(tmp), text=True,
-                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout,
-                           env={"PATH": str(Path(python).parent) + ":/usr/bin:/bin", "PYTHONDONTWRITEBYTECODE": "1"})
+        with tempfile.TemporaryFile() as output:
+            r = subprocess.run(["/bin/sh", "-c", test_cmd], cwd=str(tmp), text=True,
+                               stdout=output, stderr=subprocess.STDOUT, timeout=timeout,
+                               env={"PATH": str(Path(python).parent) + ":/usr/bin:/bin", "PYTHONDONTWRITEBYTECODE": "1"})
+            output.seek(max(0, output.tell() - 1048576))
+            r.stdout = output.read(1048576).decode("utf-8", errors="replace")
         # count failures
         import re
         m = re.search(r"(\d+) failed", r.stdout or "")

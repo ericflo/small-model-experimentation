@@ -18,7 +18,7 @@ from src.jsonl import load_jsonl, write_json, write_jsonl  # noqa: E402
 
 
 def code_hash(text: str) -> str:
-    return hashlib.sha1(text.encode("utf-8")).hexdigest()[:16]
+    return hashlib.sha1(text.encode("utf-8"), usedforsecurity=False).hexdigest()[:16]
 
 
 def candidate_rank(candidate: dict[str, Any]) -> tuple[int, int, int]:

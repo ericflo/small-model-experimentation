@@ -1,17 +1,10 @@
+skip_clone: true
+
 when:
   - event: push
     branch: main
   - event: pull_request
     branch: main
-
-clone:
-  git:
-    image: localhost:32000/epsilon-clone:main-20270101100148-fab7177a311a@sha256:90e33096cd40bd53bad09e524d4127c2edd11e0adf402add1cfe13deae65d40a
-    settings:
-      depth: 0
-      partial: false
-      recursive: false
-      lfs: false
 
 steps:
   - name: validate
@@ -21,12 +14,24 @@ steps:
         set -eu
         export HOME=/tmp/ci-home
         mkdir -p "$HOME"
+        # This public repository exceeds the shared checkout volume. Keep the
+        # complete history and the worktree in this step's ephemeral filesystem.
+        export GIT_TERMINAL_PROMPT=0 GIT_LFS_SKIP_SMUDGE=1
+        test "$${#CI_COMMIT_SHA}" -eq 40
+        case "$$CI_COMMIT_SHA" in *[!a-f0-9]*) exit 2 ;; esac
+        dir=$$(mktemp -d /tmp/research-check.XXXXXX)
+        cd "$$dir"
+        git init -q
+        git remote add origin https://github.com/ericflo/small-model-experimentation.git
+        git fetch -q --no-tags origin "$$CI_COMMIT_SHA"
+        git checkout -q --detach FETCH_HEAD
+        test "$$(git rev-parse HEAD)" = "$$CI_COMMIT_SHA"
         make check
     backend_options:
       kubernetes:
         resources:
           requests: {cpu: 150m, memory: 256Mi, ephemeral-storage: 256Mi}
-          limits: {cpu: "2", memory: 3Gi, ephemeral-storage: 5Gi}
+          limits: {cpu: "2", memory: 4Gi, ephemeral-storage: 8Gi}
         securityContext:
           runAsNonRoot: true
           runAsUser: 1000

@@ -26,7 +26,7 @@ def _candidate(arm: str, template_id: str, entry_point: str, arity: int, body: s
         "arm": arm,
         "template_id": template_id,
         "code": code,
-        "code_hash": hashlib.sha1(code.encode("utf-8")).hexdigest()[:16],
+        "code_hash": hashlib.sha1(code.encode("utf-8"), usedforsecurity=False).hexdigest()[:16],
         "graph_size_proxy": len([line for line in code.splitlines() if line.strip() and not line.strip().startswith("#")]),
     }
 
@@ -323,7 +323,7 @@ def retrieved_transplant_candidates(
                 "template_id": f"retrieved_rank_{rank:03d}_task_{item.get('task_id')}",
                 "source_task_id": item.get("task_id"),
                 "code": code,
-                "code_hash": hashlib.sha1(code.encode("utf-8")).hexdigest()[:16],
+                "code_hash": hashlib.sha1(code.encode("utf-8"), usedforsecurity=False).hexdigest()[:16],
                 "graph_size_proxy": len([line for line in code.splitlines() if line.strip() and not line.strip().startswith("#")]),
             }
         )

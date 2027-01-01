@@ -92,6 +92,16 @@ def capped(cmd: str, mem_cap_kb: int = MEM_CAP_KB) -> str:
     return f"ulimit -v {mem_cap_kb} 2>/dev/null; ulimit -c 0 2>/dev/null; {cmd}"
 
 
+def _task_env(env, root):
+    """Preserve the task toolchain without exporting service credentials to generated code."""
+    keys = ("PATH", "VIRTUAL_ENV", "PYTHONPATH", "PYTHONDONTWRITEBYTECODE", "PYTHONHASHSEED",
+            "TZ", "NO_COLOR", "COLUMNS", "LANG", "LC_ALL", "OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS")
+    source = os.environ if env is None else env
+    child = {key: source[key] for key in keys if key in source}
+    child["HOME"] = str(root or os.getcwd())
+    return child
+
+
 def run_spooled(cmd, cwd=None, env=None, timeout=300, spool_path=None,
                 max_out_bytes=MAX_OUT_BYTES, tail_bytes=TAIL_BYTES):
     """Run a shell command, spooling output to DISK. Returns (code, tail, total_bytes, spool_path).
@@ -107,7 +117,7 @@ def run_spooled(cmd, cwd=None, env=None, timeout=300, spool_path=None,
     killed_for = None
     try:
         with open(spool_path, "w+b") as fh:
-            proc = subprocess.Popen(cmd, shell=True, cwd=cwd and str(cwd), env=env,
+            proc = subprocess.Popen(["/bin/sh", "-c", cmd], cwd=cwd and str(cwd), env=_task_env(env, cwd),
                                     stdout=fh, stderr=subprocess.STDOUT,
                                     stdin=subprocess.DEVNULL, start_new_session=True)
             deadline = time.monotonic() + timeout

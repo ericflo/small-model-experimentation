@@ -87,6 +87,16 @@ MAX_OUT = 8000   # keep tool results REALISTIC (pi serves full files); memory is
                  # context — truncation would distort the task and not transfer to deployment.
 
 
+def _task_env(env, root):
+    """Preserve the task toolchain without exporting service credentials to generated code."""
+    keys = ("PATH", "VIRTUAL_ENV", "PYTHONPATH", "PYTHONDONTWRITEBYTECODE", "PYTHONHASHSEED",
+            "TZ", "NO_COLOR", "COLUMNS", "LANG", "LC_ALL", "OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS")
+    source = os.environ if env is None else env
+    child = {key: source[key] for key in keys if key in source}
+    child["HOME"] = str(root or os.getcwd())
+    return child
+
+
 def _stub_function(repo_root: Path, rel_file: str, func_name: str):
     import ast
     p = repo_root / rel_file
@@ -226,8 +236,11 @@ class CodingEnv:
 
     def _run(self, command, timeout):
         try:
-            r = subprocess.run(command, shell=True, cwd=str(self.project), text=True, env=self.env,
-                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout)
+            with tempfile.TemporaryFile() as output:
+                r = subprocess.run(["/bin/sh", "-c", command], cwd=str(self.project), text=True, env=_task_env(self.env, self.project),
+                                   stdout=output, stderr=subprocess.STDOUT, timeout=timeout)
+                output.seek(0)
+                r.stdout = output.read(1048576).decode("utf-8", errors="replace")
             return {"code": r.returncode, "out": (r.stdout or "")[:MAX_OUT]}
         except subprocess.TimeoutExpired:
             return {"code": 124, "out": f"[timeout after {timeout}s]"}

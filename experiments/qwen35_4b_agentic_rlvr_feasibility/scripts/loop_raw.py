@@ -87,6 +87,16 @@ def _safe(project, path):
     return p
 
 
+def _task_env(env, root):
+    """Preserve the task toolchain without exporting service credentials to generated code."""
+    keys = ("PATH", "VIRTUAL_ENV", "PYTHONPATH", "PYTHONDONTWRITEBYTECODE", "PYTHONHASHSEED",
+            "TZ", "NO_COLOR", "COLUMNS", "LANG", "LC_ALL", "OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS")
+    source = os.environ if env is None else env
+    child = {key: source[key] for key in keys if key in source}
+    child["HOME"] = str(root or os.getcwd())
+    return child
+
+
 def exec_tool(project, name, args, env=None):
     env = env or _ENV
     try:
@@ -104,8 +114,11 @@ def exec_tool(project, name, args, env=None):
             f.write_text(args.get("content", ""), encoding="utf-8")
             return f"wrote {args.get('path')} ({len(args.get('content',''))} bytes)"
         if name == "run":
-            r = subprocess.run(args.get("command", ""), shell=True, cwd=str(project), text=True, env=env,
-                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=RUN_TIMEOUT)
+            with tempfile.TemporaryFile() as output:
+                r = subprocess.run(["/bin/sh", "-c", args.get("command", "")], cwd=str(project), text=True, env=_task_env(env, project),
+                                   stdout=output, stderr=subprocess.STDOUT, timeout=RUN_TIMEOUT)
+                output.seek(0)
+                r.stdout = output.read(1048576).decode("utf-8", errors="replace")
             return f"[exit {r.returncode}]\n{(r.stdout or '')[:MAX_TOOL_OUTPUT]}"
         return f"(unknown tool {name})"
     except subprocess.TimeoutExpired:
@@ -151,8 +164,11 @@ def run_episode(scenario, project, temperature=0.7, step_cap=STEP_CAP):
     for rel, content in scenario.get("hidden_files", {}).items():
         f = _safe(project, rel); f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(content, encoding="utf-8")
-    chk = subprocess.run(scenario["check"], shell=True, cwd=str(project), text=True, env=_ENV,
-                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=60)
+    with tempfile.TemporaryFile() as output:
+        chk = subprocess.run(["/bin/sh", "-c", scenario["check"]], cwd=str(project), text=True, env=_task_env(_ENV, project),
+                             stdout=output, stderr=subprocess.STDOUT, timeout=60)
+        output.seek(max(0, output.tell() - 1048576))
+        chk.stdout = output.read(1048576).decode("utf-8", errors="replace")
     return {"id": scenario["id"], "passed": chk.returncode == 0, "stopped": stopped,
             "n_steps": len(transcript), "n_tool_calls": n_tool_calls,
             "check_out": (chk.stdout or "")[-400:], "transcript": transcript, "history": history}

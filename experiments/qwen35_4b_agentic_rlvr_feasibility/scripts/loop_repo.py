@@ -37,6 +37,16 @@ def stub_function(repo_root: Path, rel_file: str, func_name: str) -> tuple[str, 
     return original_body, "\n".join(lines)
 
 
+def _task_env(env, root):
+    """Preserve the task toolchain without exporting service credentials to generated code."""
+    keys = ("PATH", "VIRTUAL_ENV", "PYTHONPATH", "PYTHONDONTWRITEBYTECODE", "PYTHONHASHSEED",
+            "TZ", "NO_COLOR", "COLUMNS", "LANG", "LC_ALL", "OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS")
+    source = os.environ if env is None else env
+    child = {key: source[key] for key in keys if key in source}
+    child["HOME"] = str(root or os.getcwd())
+    return child
+
+
 def _env_for(python_path: str, shim: Path = None):
     # Prepend the venv's REAL bin dir (has python/python3/pytest/pip with correct venv
     # resolution). A symlink to the venv python breaks site-packages detection.
@@ -82,8 +92,11 @@ def run_repo_episode(task, temperature=0.7, step_cap=20):
                 n_tool_calls += 1
                 result = _exec_tool(project, c["name"], c["arguments"], env)
                 history.append({"role": "tool", "tool_call_id": f"c{step}_{i}", "content": result})
-        chk = subprocess.run(task["test_cmd"], shell=True, cwd=str(project), text=True, env=env,
-                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120)
+        with tempfile.TemporaryFile() as output:
+            chk = subprocess.run(["/bin/sh", "-c", task["test_cmd"]], cwd=str(project), text=True, env=_task_env(env, project),
+                                 stdout=output, stderr=subprocess.STDOUT, timeout=120)
+            output.seek(max(0, output.tell() - 1048576))
+            chk.stdout = output.read(1048576).decode("utf-8", errors="replace")
         passed = chk.returncode == 0
         produced = _target_changed(project, task)
         return {"id": task["id"], "passed": passed, "produced_edit": produced, "stopped": stopped,
@@ -119,8 +132,11 @@ def _exec_tool(project, name, args, env):
             f.write_text(args.get("content", ""), encoding="utf-8")
             return f"wrote {args.get('path')} ({len(args.get('content',''))} bytes)"
         if name == "run":
-            r = subprocess.run(args.get("command", ""), shell=True, cwd=str(project), text=True, env=env,
-                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=LR.RUN_TIMEOUT)
+            with tempfile.TemporaryFile() as output:
+                r = subprocess.run(["/bin/sh", "-c", args.get("command", "")], cwd=str(project), text=True, env=_task_env(env, project),
+                                   stdout=output, stderr=subprocess.STDOUT, timeout=LR.RUN_TIMEOUT)
+                output.seek(0)
+                r.stdout = output.read(1048576).decode("utf-8", errors="replace")
             return f"[exit {r.returncode}]\n{(r.stdout or '')[:LR.MAX_TOOL_OUTPUT]}"
         return f"(unknown tool {name})"
     except subprocess.TimeoutExpired:

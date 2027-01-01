@@ -75,7 +75,7 @@ def plain_prompt(record: dict[str, Any], tokenizer: Any) -> str:
 
 def normalized_code_hash(code: str) -> str:
     compact = re.sub(r"\s+", " ", code.strip())
-    return hashlib.sha1(compact.encode("utf-8")).hexdigest()[:12]
+    return hashlib.sha1(compact.encode("utf-8"), usedforsecurity=False).hexdigest()[:12]
 
 
 def structural_features(code: str, entry_point: str) -> dict[str, bool]:

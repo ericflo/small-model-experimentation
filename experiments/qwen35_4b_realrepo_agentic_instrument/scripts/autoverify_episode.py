@@ -98,14 +98,13 @@ def run_episode(task, baselines, provider, model, timeout, traj_dir, idx):
         penv = {**env_util.build_env(copy, repo)}
         penv["PATH"] = NODE_BIN_DIR + os.pathsep + penv["PATH"]
         stop_flag = {"stop": False}
-        import shlex
         import subprocess
         import threading
         watcher = threading.Thread(target=poll_and_verify,
                                    args=(copy, repo, task, baselines, stop_flag, rec), daemon=True)
         watcher.start()
         with open(spool, "wb") as fh:
-            proc = subprocess.Popen(" ".join(shlex.quote(c) for c in cmd), shell=True, cwd=str(copy),
+            proc = subprocess.Popen(cmd, cwd=str(copy),
                                     env=penv, stdout=fh, stderr=subprocess.STDOUT,
                                     stdin=subprocess.DEVNULL, start_new_session=True)
             deadline = time.time() + timeout

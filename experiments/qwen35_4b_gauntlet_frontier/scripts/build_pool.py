@@ -18,7 +18,7 @@ SKIP = {"cached_pool.jsonl"}
 
 def row_key(r):
     msg = json.dumps(r.get("messages", ""), sort_keys=True)
-    return hashlib.md5((msg + "\x00" + str(r.get("think", "")) + "\x00" + str(r.get("answer", ""))).encode()).hexdigest()
+    return hashlib.md5((msg + "\x00" + str(r.get("think", "")) + "\x00" + str(r.get("answer", ""))).encode(), usedforsecurity=False).hexdigest()
 
 
 def main():
