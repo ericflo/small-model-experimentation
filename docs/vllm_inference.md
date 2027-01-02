@@ -31,9 +31,9 @@ The current security refresh uses vLLM 0.36.0, Torch 2.14.0 and Transformers 5.2
 Create a fresh environment. Use a CUDA 13 capable driver and verify the smoke and
 parity checks below before using the new environment for experiments. The CUDA
 12.9 measurements here refer to the previous environment. Python 3.11 permits
-a current setuptools release under vLLM's published constraints. The lock retains
-the prior diskcache version and updates PyJWT to 2.15.1. The upstream
-vLLM input no longer pulls in diskcache, so recompiling will drop that line.
+a current setuptools release under vLLM's published constraints. The regenerated lock keeps
+PyJWT 2.15.1 and removes DiskCache, which vLLM no longer requires. Use
+`uv pip sync` or a new virtual environment so a previous copy is not retained.
 
 `requirements-vllm.txt` is the small human-maintained input; `requirements-vllm.lock.txt` pins the
 complete Linux dependency graph. Regenerate the lock deliberately with the command in its header
