@@ -9,6 +9,7 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 
@@ -530,7 +531,7 @@ def validate() -> int:
         ROOT / ".github" / "ISSUE_TEMPLATE" / "research_program.yml",
         ROOT / ".github" / "ISSUE_TEMPLATE" / "synthesis_update.yml",
         ROOT / ".github" / "pull_request_template.md",
-        ROOT / ".github" / "workflows" / "validate.yml",
+        ROOT / ".woodpecker.yaml",
         ROOT / ".github" / "workflows" / "pages.yml",
         ROOT / "templates" / "research_program" / "charter.md",
         ROOT / "templates" / "research_program" / "backlog.md",
@@ -628,16 +629,18 @@ def validate() -> int:
             fail(errors, f"file exceeds GitHub hard limit: {rel(path)}")
 
     if (ROOT / ".git").exists():
-        tracked_adapters = subprocess.run(
-            ["git", "ls-files", "experiments/**/reports/adapters/**"],
-            cwd=ROOT,
-            text=True,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            check=False,
-        )
-        if tracked_adapters.stdout.strip():
-            fail(errors, "adapter outputs are tracked:\n" + tracked_adapters.stdout.strip())
+        # Limit the diagnostic even if many adapter files are accidentally staged.
+        with tempfile.TemporaryFile(mode="w+t", encoding="utf-8") as output:
+            subprocess.run(
+                ["git", "ls-files", "experiments/**/reports/adapters/**"],
+                cwd=ROOT,
+                stdout=output,
+                check=True,
+            )
+            output.seek(0)
+            tracked = output.read(16384).strip()
+        if tracked:
+            fail(errors, "adapter outputs are tracked:\n" + tracked)
 
     catalog = KNOWLEDGE / "experiment_catalog.csv"
     if not catalog.exists():

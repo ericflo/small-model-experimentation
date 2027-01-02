@@ -193,7 +193,7 @@ Generated from `knowledge/claims/claim_ledger.json`. Edit the ledger, not this f
 - [`research_programs/registry.yaml`](../../research_programs/registry.yaml)
 - [`knowledge/program_scorecards.md`](../../knowledge/program_scorecards.md)
 - [`docs/quality_gates.md`](../../docs/quality_gates.md)
-- [`.github/workflows/validate.yml`](../../.github/workflows/validate.yml)
+- [`.woodpecker.yaml`](../../.woodpecker.yaml)
 
 ### Next Tests
 

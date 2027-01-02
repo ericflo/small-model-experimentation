@@ -1,6 +1,6 @@
 # Small Model Experimentation
 
-[![Validate](https://github.com/ericflo/small-model-experimentation/actions/workflows/validate.yml/badge.svg)](https://github.com/ericflo/small-model-experimentation/actions/workflows/validate.yml)
+[![Validate](https://ci.eflorenzano.com/api/badges/27/status.svg)](https://ci.eflorenzano.com/repos/27)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://github.com/ericflo/small-model-experimentation/blob/main/LICENSE)
 [![Live site](https://img.shields.io/badge/live%20site-online-brightgreen)](https://ericflo.github.io/small-model-experimentation/)
 

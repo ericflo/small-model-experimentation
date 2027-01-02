@@ -1,6 +1,6 @@
 # Quality Gates
 
-`make check` is the repository release gate. Run it before committing and expect GitHub Actions to run the same gate on pushes and pull requests.
+`make check` is the repository release gate. Run it before committing and expect Woodpecker CI to run the same gate on pushes and pull requests.
 
 ## What It Checks
 

@@ -245,7 +245,7 @@
     },
     {
      "kind": "doc",
-     "path": ".github/workflows/validate.yml"
+     "path": ".woodpecker.yaml"
     }
    ],
    "implication": "New experiments should update program evidence and shared claims when they change what future work should believe.",
